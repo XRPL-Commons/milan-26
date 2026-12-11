@@ -1,5 +1,5 @@
 import chalk from "chalk";
-import { AccountSet, AccountSetAsfFlags, AccountSetTfFlags, AMMCreate, AMMDeposit, Client, TrustSet, TrustSetFlags, xrpToDrops } from "xrpl";
+import { AccountSet, AccountSetAsfFlags, AccountSetTfFlags, AMMCreate, AMMDeposit, Client, OfferCreate, OfferCreateFlags, Payment, PaymentFlags, TrustSet, TrustSetFlags, xrpToDrops } from "xrpl";
 
 function convertStringToHexPadded(str: string): string {
     // Convert string to hexadecimal
@@ -30,7 +30,7 @@ export async function tokens() {
     console.log(`Holder: ${holder.address}`);
     console.log(`Holder balance: ${holderBalance} XRP`);
 
-    // Enable Rippling on the issuer account
+    // 1) Create the token: enable Default Ripple on the issuer so the currency can move.
     const accountSetTx: AccountSet = {
         // TODO: Fill in the AccountSet transaction details
     };
@@ -43,9 +43,10 @@ export async function tokens() {
         console.log(chalk.red("❌ AccountSet transaction failed to validate."));
     }
 
-    // Create TrustLine from holder to issuer
+    // 2) Create a trust line: the holder trusts the issuer for this currency.
     const trustSetTx: TrustSet = {
         // TODO: Fill in the TrustSet transaction details
+
     };
 
     const trustSetResult = await client.submitAndWait(trustSetTx, { wallet: holder, autofill: true });
@@ -56,7 +57,19 @@ export async function tokens() {
         console.log(chalk.red("❌ TrustSet transaction failed to validate."));
     }
 
-    // Create AMM Pool
+    // 3) Send the token: the issuer pays some of the currency to the holder.
+    const paymentTx: Payment = {
+        // TODO: a Payment from the issuer to the holder with an issued-currency Amount
+    };
+    const paymentResult = await client.submitAndWait(paymentTx, { wallet: issuer, autofill: true });
+
+    if (paymentResult.result.validated) {
+        console.log(chalk.green(`✅ Payment transaction validated successfully: ${paymentResult.result.hash}`));
+    } else {
+        console.log(chalk.red("❌ Payment transaction failed to validate."));
+    }
+
+    // 4) Add it to an AMM: the issuer creates a token/XRP pool.
     const ammCreateTx: AMMCreate = {
         // TODO: Fill in the AMMCreate transaction details
     };
@@ -67,6 +80,32 @@ export async function tokens() {
         console.log(chalk.green(`✅ AMMCreate transaction validated successfully: ${ammCreateResult.result.hash}`));
     } else {
         console.log(chalk.red("❌ AMMCreate transaction failed to validate."));
+    }
+
+    // 5) Sell XRP for MILAN at the available market price.
+    const offerCreateTx: OfferCreate = {
+        
+    };
+
+    const offerCreateResult = await client.submitAndWait(offerCreateTx, { wallet: holder, autofill: true });
+
+    if (offerCreateResult.result.validated) {
+        console.log(chalk.green(`✅ OfferCreate transaction validated: ${offerCreateResult.result.hash}`));
+    } else {
+        console.log(chalk.red("❌ OfferCreate transaction failed to validate."));
+    }
+
+    // 6) Swap XRP for MILAN with a self-payment using the default route.
+    const swapTx: Payment = {
+        
+    };
+
+    const swapResult = await client.submitAndWait(swapTx, { wallet: holder, autofill: true });
+
+    if (swapResult.result.validated) {
+        console.log(chalk.green(`✅ Swap Payment transaction validated: ${swapResult.result.hash}`));
+    } else {
+        console.log(chalk.red("❌ Swap Payment transaction failed to validate."));
     }
 
     await client.disconnect();
