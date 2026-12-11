@@ -10,6 +10,7 @@ This workspace was designed for the XRPL Workshop at the University of Milan.
 2. {X} Introduction to the XRP Ledger
 3. ↔️ Transactions & Lifecyle
 4. 🧑‍💻 Coding session: Payments
+5. 🧑‍💻 Coding session: Tokens & AMM
 
 ## 📚 Documentation
 
