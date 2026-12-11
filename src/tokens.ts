@@ -32,7 +32,9 @@ export async function tokens() {
 
     // 1) Create the token: enable Default Ripple on the issuer so the currency can move.
     const accountSetTx: AccountSet = {
-        // TODO: Fill in the AccountSet transaction details
+        Account: issuer.address,
+        TransactionType: "AccountSet",
+        SetFlag: AccountSetAsfFlags.asfDefaultRipple
     };
 
     const accountSetResult = await client.submitAndWait(accountSetTx, { wallet: issuer, autofill: true });
@@ -46,7 +48,13 @@ export async function tokens() {
     // 2) Create a trust line: the holder trusts the issuer for this currency.
     const trustSetTx: TrustSet = {
         // TODO: Fill in the TrustSet transaction details
-
+        Account: holder.address,
+        TransactionType: "TrustSet",
+        LimitAmount: {
+            currency: convertStringToHexPadded("MILAN"),
+            issuer: issuer.address,
+            value: "1000"
+        }
     };
 
     const trustSetResult = await client.submitAndWait(trustSetTx, { wallet: holder, autofill: true });
@@ -60,6 +68,14 @@ export async function tokens() {
     // 3) Send the token: the issuer pays some of the currency to the holder.
     const paymentTx: Payment = {
         // TODO: a Payment from the issuer to the holder with an issued-currency Amount
+        Account: issuer.address,
+        TransactionType: "Payment",
+        Destination: holder.address,
+        Amount: {
+            currency: convertStringToHexPadded("MILAN"),
+            issuer: issuer.address,
+            value: "100"
+        }
     };
     const paymentResult = await client.submitAndWait(paymentTx, { wallet: issuer, autofill: true });
 
@@ -69,44 +85,44 @@ export async function tokens() {
         console.log(chalk.red("❌ Payment transaction failed to validate."));
     }
 
-    // 4) Add it to an AMM: the issuer creates a token/XRP pool.
-    const ammCreateTx: AMMCreate = {
-        // TODO: Fill in the AMMCreate transaction details
-    };
+    // // 4) Add it to an AMM: the issuer creates a token/XRP pool.
+    // const ammCreateTx: AMMCreate = {
+    //     // TODO: Fill in the AMMCreate transaction details
+    // };
 
-    const ammCreateResult = await client.submitAndWait(ammCreateTx, { wallet: issuer, autofill: true });
+    // const ammCreateResult = await client.submitAndWait(ammCreateTx, { wallet: issuer, autofill: true });
 
-    if (ammCreateResult.result.validated) {
-        console.log(chalk.green(`✅ AMMCreate transaction validated successfully: ${ammCreateResult.result.hash}`));
-    } else {
-        console.log(chalk.red("❌ AMMCreate transaction failed to validate."));
-    }
+    // if (ammCreateResult.result.validated) {
+    //     console.log(chalk.green(`✅ AMMCreate transaction validated successfully: ${ammCreateResult.result.hash}`));
+    // } else {
+    //     console.log(chalk.red("❌ AMMCreate transaction failed to validate."));
+    // }
 
-    // 5) Sell XRP for MILAN at the available market price.
-    const offerCreateTx: OfferCreate = {
-        
-    };
+    // // 5) Sell XRP for MILAN at the available market price.
+    // const offerCreateTx: OfferCreate = {
+    //     // TODO
+    // };
 
-    const offerCreateResult = await client.submitAndWait(offerCreateTx, { wallet: holder, autofill: true });
+    // const offerCreateResult = await client.submitAndWait(offerCreateTx, { wallet: holder, autofill: true });
 
-    if (offerCreateResult.result.validated) {
-        console.log(chalk.green(`✅ OfferCreate transaction validated: ${offerCreateResult.result.hash}`));
-    } else {
-        console.log(chalk.red("❌ OfferCreate transaction failed to validate."));
-    }
+    // if (offerCreateResult.result.validated) {
+    //     console.log(chalk.green(`✅ OfferCreate transaction validated: ${offerCreateResult.result.hash}`));
+    // } else {
+    //     console.log(chalk.red("❌ OfferCreate transaction failed to validate."));
+    // }
 
-    // 6) Swap XRP for MILAN with a self-payment using the default route.
-    const swapTx: Payment = {
-        
-    };
+    // // 6) Swap XRP for MILAN with a self-payment using the default route.
+    // const swapTx: Payment = {
+    //     // TODO
+    // };
 
-    const swapResult = await client.submitAndWait(swapTx, { wallet: holder, autofill: true });
+    // const swapResult = await client.submitAndWait(swapTx, { wallet: holder, autofill: true });
 
-    if (swapResult.result.validated) {
-        console.log(chalk.green(`✅ Swap Payment transaction validated: ${swapResult.result.hash}`));
-    } else {
-        console.log(chalk.red("❌ Swap Payment transaction failed to validate."));
-    }
+    // if (swapResult.result.validated) {
+    //     console.log(chalk.green(`✅ Swap Payment transaction validated: ${swapResult.result.hash}`));
+    // } else {
+    //     console.log(chalk.red("❌ Swap Payment transaction failed to validate."));
+    // }
 
     await client.disconnect();
 }
